@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RegexGen — Theory of Automata & Formal Languages</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+
+  <!-- Cytoscape.js for graph visualization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+
+  <!-- Our CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">∑</span>
+        <div class="logo-text">
+          <span class="logo-main">RegexGen</span>
+          <span class="logo-sub">Theory of Automata &amp; Formal Languages</span>
+        </div>
+      </div>
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="builder">
+          <span class="tab-icon">🔨</span> RE Builder
+        </button>
+        <button class="tab-btn" data-tab="visualizer">
+          <span class="tab-icon">🔭</span> DFA Visualizer
+        </button>
+        <button class="tab-btn" data-tab="strings">
+          <span class="tab-icon">📜</span> String Generator
+        </button>
+        <button class="tab-btn" data-tab="equivalence">
+          <span class="tab-icon">⚖️</span> Equivalence Checker
+        </button>
+        <button class="tab-btn" data-tab="learn">
+          <span class="tab-icon">📖</span> Learn
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ─── TAB 1: RE BUILDER ─────────────────────── -->
+    <section class="tab-panel active" id="tab-builder">
+      <div class="panel-header">
+        <h2>Regular Expression Builder</h2>
+        <p class="panel-desc">Build your regex using the palette below, or type it directly. Each operator has a tooltip explaining what it does.</p>
+      </div>
+
+      <div class="builder-layout">
+
+        <!-- Left: Input area -->
+        <div class="builder-left">
+          <div class="card">
+            <h3 class="card-title">Your Regular Expression</h3>
+
+            <div class="re-input-wrapper">
+              <input
+                type="text"
+                id="reInput"
+                class="re-input"
+                placeholder="e.g.  a(b|c)*"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div class="re-validation" id="reValidation"></div>
+            </div>
+
+            <!-- Operator palette -->
+            <div class="palette-section">
+              <p class="palette-label">Click to insert operators:</p>
+              <div class="palette-grid">
+                <button class="palette-btn" data-insert="*" data-tip="Kleene Star: zero or more repetitions of the preceding element. Example: a* matches '', a, aa, aaa, ...">
+                  <span class="op-symbol op-symbol-star">a<sup class="ks-sup">*</sup></span>
+                  <span class="op-name">Kleene Star</span>
+                </button>
+                <button class="palette-btn" data-insert="|" data-tip="Union / Alternation: matches either the left OR the right expression. Example: a|b matches 'a' or 'b'.">
+                  <span class="op-symbol">|</span>
+                  <span class="op-name">Union (OR)</span>
+                </button>
+                <button class="palette-btn" data-insert="()" data-tip="Grouping: parentheses group expressions together so operators apply to the whole group. Example: (ab)* matches '', ab, abab, ...">
+                  <span class="op-symbol">()</span>
+                  <span class="op-name">Group</span>
+                </button>
+                <button class="palette-btn" data-insert="+" data-tip="Plus: one or more repetitions. Example: a+ matches a, aa, aaa, ... (same as aa*)">
+                  <span class="op-symbol">+</span>
+                  <span class="op-name">One or More</span>
+                </button>
+                <button class="palette-btn" data-insert="?" data-tip="Optional: zero or one occurrence. Example: ab? matches 'a' or 'ab'.">
+                  <span class="op-symbol">?</span>
+                  <span class="op-name">Optional</span>
+                </button>
+                <button class="palette-btn" data-insert="ε" data-tip="Epsilon: the empty string. Represents the language containing only the empty string.">
+                  <span class="op-symbol">ε</span>
+                  <span class="op-name">Epsilon</span>
+                </button>
+              </div>
+
+              <p class="palette-label" style="margin-top:12px">Common alphabet symbols:</p>
+              <div class="alpha-buttons">
+                <button class="alpha-btn" data-insert="a">a</button>
+                <button class="alpha-btn" data-insert="b">b</button>
+                <button class="alpha-btn" data-insert="c">c</button>
+                <button class="alpha-btn" data-insert="0">0</button>
+                <button class="alpha-btn" data-insert="1">1</button>
+                <button class="alpha-btn btn-clear" id="clearBtn">⌫ Clear</button>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="btn-primary" id="analyzeBtn">Analyze RE →</button>
+              <button class="btn-secondary" id="loadExampleBtn">Load Example</button>
+            </div>
+          </div>
+
+          <!-- Quick examples -->
+          <div class="card examples-card">
+            <h3 class="card-title">Quick Examples</h3>
+            <div class="example-list">
+              <button class="example-item" data-re="(a|b)*">
+                <code>(a|b)<sup class="ks-sup">*</sup></code>
+                <span>All strings over {a,b}</span>
+              </button>
+              <button class="example-item" data-re="a*b*">
+                <code>a<sup class="ks-sup">*</sup>b<sup class="ks-sup">*</sup></code>
+                <span>Zero or more a's followed by zero or more b's</span>
+              </button>
+              <button class="example-item" data-re="(0|1)*1">
+                <code>(0|1)<sup class="ks-sup">*</sup>1</code>
+                <span>Binary strings ending in 1</span>
+              </button>
+              <button class="example-item" data-re="a(bc)*d">
+                <code>a(bc)<sup class="ks-sup">*</sup>d</code>
+                <span>Starts with a, any bc groups, ends with d</span>
+              </button>
+              <button class="example-item" data-re="(ab)+">
+                <code>(ab)+</code>
+                <span>One or more repetitions of 'ab'</span>
+              </button>
+              <button class="example-item" data-re="a?b*c">
+                <code>a?b<sup class="ks-sup">*</sup>c</code>
+                <span>Optional a, any b's, then c</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Explanation panel -->
+        <div class="builder-right">
+          <div class="card info-card" id="reInfoCard">
+            <h3 class="card-title">RE Analysis</h3>
+            <div class="info-placeholder" id="infoPlaceholder">
+              <div class="placeholder-icon">🔍</div>
+              <p>Enter a regular expression and click <strong>Analyze RE</strong> to see a breakdown of your expression.</p>
+            </div>
+            <div class="re-breakdown hidden" id="reBreakdown">
+              <div class="breakdown-re"><span class="label">Your RE:</span> <code id="breakdownRE"></code></div>
+              <div class="breakdown-parts" id="breakdownParts"></div>
+              <div class="parse-tree-section">
+                <p class="section-label">Parse Tree</p>
+                <div id="parseTreeContainer" class="parse-tree"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concept tooltip panel -->
+          <div class="card tooltip-card" id="tooltipCard">
+            <h3 class="card-title">Concept Helper</h3>
+            <p class="tooltip-hint">Hover over any operator button to learn what it does.</p>
+            <div class="tooltip-content hidden" id="tooltipContent">
+              <div class="tooltip-symbol" id="tooltipSymbol"></div>
+              <div class="tooltip-text" id="tooltipText"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ─── TAB 2: NFA VISUALIZER ─────────────────── -->
+    <section class="tab-panel" id="tab-visualizer">
+      <div class="panel-header">
+        <h2>Automaton Visualizer</h2>
+        <p class="panel-desc">Visualize your Regular Expression as a <strong>DFA</strong> (Deterministic Finite Automaton) with no ε-transitions, or switch to the raw ε-NFA view. Both accept exactly the same language.</p>
+      </div>
+
+      <div class="visualizer-layout">
+        <div class="vis-controls card">
+          <h3 class="card-title">Input</h3>
+          <div class="re-input-wrapper">
+            <input type="text" id="visReInput" class="re-input" placeholder="e.g. a(b|c)*" />
+          </div>
+          <button class="btn-primary" id="buildNFABtn" style="margin-top:12px; width:100%">Build Automaton →</button>
+
+          <!-- ── DFA / NFA Toggle ── -->
+          <div class="mode-toggle-section" style="margin-top:18px">
+            <p class="section-label">Display Mode</p>
+            <div class="mode-toggle">
+              <button class="toggle-btn toggle-active" id="toggleDFA" title="Show the DFA — no epsilon transitions, deterministic">
+                <span class="toggle-icon">◈</span> DFA
+                <span class="toggle-badge">recommended</span>
+              </button>
+              <button class="toggle-btn" id="toggleNFA" title="Show the raw ε-NFA from Thompson's construction">
+                <span class="toggle-icon">◇</span> ε-NFA
+              </button>
+            </div>
+            <p class="toggle-hint" id="modeHint">
+              Showing <strong>DFA</strong> — deterministic, no ε-transitions. Each state is a set of NFA states.
+            </p>
+          </div>
+
+          <div class="vis-legend" style="margin-top:18px">
+            <p class="section-label">Legend</p>
+            <div class="legend-item"><span class="legend-dot start"></span> Start State</div>
+            <div class="legend-item"><span class="legend-dot accept"></span> Accept State (double ring)</div>
+            <div class="legend-item"><span class="legend-dot normal"></span> Normal State</div>
+          </div>
+
+          <!-- String test section -->
+          <div class="string-test-section" style="margin-top:20px">
+            <p class="section-label">Test a String</p>
+            <div class="re-input-wrapper">
+              <input type="text" id="testStringInput" class="re-input" placeholder="Enter string to test" />
+            </div>
+            <button class="btn-secondary" id="testStringBtn" style="margin-top:8px; width:100%">Test String</button>
+            <div class="test-result hidden" id="testResult"></div>
+          </div>
+        </div>
+
+        <div class="vis-main">
+          <div class="card nfa-card">
+            <div class="nfa-header">
+              <h3 class="card-title" id="nfaTitle">Automaton Graph</h3>
+              <div class="nfa-stats hidden" id="nfaStats"></div>
+            </div>
+            <div id="nfaPlaceholder" class="graph-placeholder">
+              <div class="placeholder-icon">🔭</div>
+              <p>Enter a Regular Expression and click <strong>Build Automaton</strong> to visualize the DFA (no ε-transitions).</p>
+            </div>
+            <div id="nfaGraph" class="nfa-graph hidden"></div>
+          </div>
+
+          <!-- Step-by-step conversion -->
+          <div class="card steps-card" id="stepsCard" style="display:none">
+            <h3 class="card-title">Step-by-Step: RE → ε-NFA → DFA (Subset Construction)</h3>
+            <div class="steps-list" id="stepsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TAB 3: STRING GENERATOR ──────────────── -->
+    <section class="tab-panel" id="tab-strings">
+      <div class="panel-header">
+        <h2>String Generator</h2>
+        <p class="panel-desc">Generate example strings that are <strong>accepted</strong> by your Regular Expression. You can also test custom strings.</p>
+      </div>
+
+      <div class="strings-layout">
+        <div class="strings-controls card">
+          <h3 class="card-title">Settings</h3>
+          <div class="re-input-wrapper">
+            <label class="input-label">Regular Expression</label>
+            <input type="text" id="strReInput" class="re-input" placeholder="e.g. (a|b)*" />
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label class="input-label">Max string length</label>
+            <input type="number" id="maxLenInput" class="re-input" value="6" min="1" max="12" />
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label class="input-label">Number of strings to show</label>
+            <input type="number" id="numStringsInput" class="re-input" value="20" min="1" max="100" />
+          </div>
+          <button class="btn-primary" id="generateBtn" style="margin-top:16px; width:100%">Generate Strings</button>
+
+          <!-- Custom test -->
+          <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px">
+            <p class="section-label">Test Custom String</p>
+            <input type="text" id="customTestInput" class="re-input" placeholder="Enter any string" />
+            <button class="btn-secondary" id="customTestBtn" style="margin-top:8px; width:100%">Check Acceptance</button>
+            <div id="customTestResult" class="test-result hidden" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="strings-main">
+          <div class="card">
+            <div class="strings-header">
+              <h3 class="card-title">Accepted Strings</h3>
+              <span class="badge" id="strCountBadge" style="display:none"></span>
+            </div>
+            <div id="stringsPlaceholder" class="graph-placeholder">
+              <div class="placeholder-icon">📜</div>
+              <p>Click <strong>Generate Strings</strong> to see strings accepted by your RE.</p>
+            </div>
+            <div id="stringsList" class="strings-list hidden"></div>
+          </div>
+
+          <!-- Rejected examples -->
+          <div class="card" style="margin-top:16px" id="rejectedCard" style="display:none">
+            <h3 class="card-title">Rejected Strings (Examples)</h3>
+            <div id="rejectedList" class="strings-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TAB 4: EQUIVALENCE CHECKER ───────────── -->
+    <section class="tab-panel" id="tab-equivalence">
+      <div class="panel-header">
+        <h2>Equivalence Checker</h2>
+        <p class="panel-desc">Two Regular Expressions are <strong>equivalent</strong> if they accept exactly the same set of strings. Enter two REs below to check.</p>
+      </div>
+
+      <div class="equiv-layout">
+        <div class="card equiv-input-card">
+          <div class="equiv-inputs">
+            <div class="equiv-re-block">
+              <label class="input-label">Regular Expression 1</label>
+              <input type="text" id="re1Input" class="re-input" placeholder="e.g. (a|b)*" />
+              <div class="palette-mini" data-target="re1Input">
+                <button class="mini-btn" data-insert="*">*</button>
+                <button class="mini-btn" data-insert="|">|</button>
+                <button class="mini-btn" data-insert="()">( )</button>
+                <button class="mini-btn" data-insert="+">+</button>
+                <button class="mini-btn" data-insert="?">?</button>
+              </div>
+            </div>
+
+            <div class="equiv-vs">VS</div>
+
+            <div class="equiv-re-block">
+              <label class="input-label">Regular Expression 2</label>
+              <input type="text" id="re2Input" class="re-input" placeholder="e.g. a*b*|b*a*" />
+              <div class="palette-mini" data-target="re2Input">
+                <button class="mini-btn" data-insert="*">*</button>
+                <button class="mini-btn" data-insert="|">|</button>
+                <button class="mini-btn" data-insert="()">( )</button>
+                <button class="mini-btn" data-insert="+">+</button>
+                <button class="mini-btn" data-insert="?">?</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="checkEquivBtn" style="margin-top:20px; width:100%">Check Equivalence</button>
+
+          <!-- Preset equivalence pairs for learning -->
+          <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px">
+            <p class="section-label">Try these known equivalences:</p>
+            <div class="equiv-examples">
+              <button class="equiv-example-btn" data-re1="(a|b)*" data-re2="(a*b*)*">
+                <code>(a|b)<sup class="ks-sup">*</sup></code> vs <code>(a<sup class="ks-sup">*</sup>b<sup class="ks-sup">*</sup>)<sup class="ks-sup">*</sup></code>
+              </button>
+              <button class="equiv-example-btn" data-re1="a+" data-re2="aa*">
+                <code>a+</code> vs <code>aa<sup class="ks-sup">*</sup></code>
+              </button>
+              <button class="equiv-example-btn" data-re1="(ab)*a" data-re2="a(ba)*">
+                <code>(ab)<sup class="ks-sup">*</sup>a</code> vs <code>a(ba)<sup class="ks-sup">*</sup></code>
+              </button>
+              <button class="equiv-example-btn" data-re1="a*" data-re2="(a|b)*">
+                <code>a<sup class="ks-sup">*</sup></code> vs <code>(a|b)<sup class="ks-sup">*</sup></code> (NOT equivalent)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="equiv-result-area">
+          <div class="card" id="equivResultCard">
+            <h3 class="card-title">Result</h3>
+            <div class="equiv-placeholder" id="equivPlaceholder">
+              <div class="placeholder-icon">⚖️</div>
+              <p>Enter two Regular Expressions and click <strong>Check Equivalence</strong>.</p>
+            </div>
+            <div class="equiv-result hidden" id="equivResult"></div>
+          </div>
+
+          <div class="card" style="margin-top:16px" id="equivSampleCard" style="display:none">
+            <h3 class="card-title">Sample String Comparison</h3>
+            <p class="panel-desc" style="font-size:13px; margin-bottom:12px">Checking same strings against both REs to verify:</p>
+            <div id="equivSampleList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TAB 5: LEARN ──────────────────────────── -->
+    <section class="tab-panel" id="tab-learn">
+      <div class="panel-header">
+        <h2>Learn: Automata Theory Basics</h2>
+        <p class="panel-desc">A beginner-friendly guide to the concepts used in this application.</p>
+      </div>
+
+      <div class="learn-grid">
+
+        <div class="learn-card card">
+          <div class="learn-icon">Σ</div>
+          <h3>Alphabet (Σ)</h3>
+          <p>An <strong>alphabet</strong> is a finite set of symbols. For example, Σ = {a, b} means our language uses only the letters 'a' and 'b'. Binary uses Σ = {0, 1}.</p>
+          <div class="learn-example">
+            <code>Σ = {a, b}</code> → strings like: a, b, ab, ba, aab, ...
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">∑*</div>
+          <h3>Strings &amp; Languages</h3>
+          <p>A <strong>string</strong> is a finite sequence of symbols from an alphabet. A <strong>language</strong> is any set of strings. The empty string ε has no characters.</p>
+          <div class="learn-example">
+            Language of even-length strings over {a}: {ε, aa, aaaa, ...}
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">RE</div>
+          <h3>Regular Expressions</h3>
+          <p>A <strong>Regular Expression</strong> (RE) is a pattern describing a set of strings. Three basic operations: <em>union</em> (|), <em>concatenation</em> (·), and <em>Kleene star</em> (*).</p>
+          <div class="learn-example">
+            <code>a(b|c)<sup class="ks-sup">*</sup></code> → a, ab, ac, abc, acc, abbc, ...
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">NFA</div>
+          <h3>Non-deterministic Finite Automaton</h3>
+          <p>An <strong>NFA</strong> is a machine that reads a string and can be in multiple states simultaneously. It accepts a string if <em>any</em> path through the machine leads to an accept state.</p>
+          <div class="learn-example">
+            NFAs can have ε-transitions (move without reading a symbol) and multiple transitions on the same symbol.
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">DFA</div>
+          <h3>Deterministic Finite Automaton</h3>
+          <p>A <strong>DFA</strong> is a machine where each state has exactly one transition per symbol. Every DFA is an NFA, but not vice versa. Every NFA can be converted to an equivalent DFA.</p>
+          <div class="learn-example">
+            In a DFA, the next state is always uniquely determined by the current state and input symbol.
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">≡</div>
+          <h3>Equivalence of REs</h3>
+          <p>Two REs are <strong>equivalent</strong> if they describe the same language. We check this by converting both to NFAs, then comparing which strings they accept.</p>
+          <div class="learn-example">
+            <code>a+</code> ≡ <code>aa<sup class="ks-sup">*</sup></code> because both mean "one or more a's"
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">🔨</div>
+          <h3>Thompson's Construction</h3>
+          <p>A classic algorithm to convert any Regular Expression into an NFA. It works by building small NFAs for each symbol and operator, then combining them.</p>
+          <div class="learn-example">
+            RE → (parse) → syntax tree → (Thompson) → NFA
+          </div>
+        </div>
+
+        <div class="learn-card card">
+          <div class="learn-icon">🔑</div>
+          <h3>Key Operators</h3>
+          <div class="op-table">
+            <div class="op-row"><code>x<sup class="ks-sup">*</sup></code><span>Zero or more (Kleene star)</span></div>
+            <div class="op-row"><code>+</code><span>One or more (equivalent to aa*)</span></div>
+            <div class="op-row"><code>?</code><span>Zero or one (optional)</span></div>
+            <div class="op-row"><code>|</code><span>Union: match left OR right</span></div>
+            <div class="op-row"><code>( )</code><span>Grouping: apply ops to group</span></div>
+            <div class="op-row"><code>ε</code><span>Empty string (epsilon)</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ═══════════════════════════════════════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       OUR SCRIPTS (load order matters!)
+  ═══════════════════════════════════════════════ -->
+  <script src="js/regex-parser.js"></script>
+  <script src="js/nfa-builder.js"></script>
+  <script src="js/dfa-builder.js"></script>
+  <script src="js/string-generator.js"></script>
+  <script src="js/graph-renderer.js"></script>
+  <script src="js/equivalence.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
